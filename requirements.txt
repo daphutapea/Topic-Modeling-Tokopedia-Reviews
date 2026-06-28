@@ -1,3 +1,7 @@
-altair
-pandas
 streamlit
+pandas
+numpy<2
+altair
+sentence-transformers
+sqlalchemy
+psycopg2-binary
