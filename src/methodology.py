@@ -5,7 +5,7 @@ def run():
     st.header("🧪 Methodology")
     st.write("How we turned ~5,400 Tokopedia reviews into actionable themes.")
 
-    st.markdown("#### The pipeline")
+    st.markdown("#### The Pipeline")
     st.markdown("`Reviews  ->  Clean text  ->  Embeddings  ->  Cluster (BERTopic)  ->  Themes`")
     st.markdown(
         """
@@ -28,14 +28,14 @@ def run():
     c3.markdown("**BERTopic (chosen)**\n\nEmbeddings + density clustering. Best coherence and "
                 "diversity, and the finest themes.")
 
-    st.markdown("#### The key decision")
+    st.markdown("#### The Key Decision")
     st.info(
         "BERTopic's default clustering (HDBSCAN 'eom') collapsed **89% of complaints into one "
         "cluster**. Switching to 'leaf' separated them into 9 clean themes - our single most "
         "important tuning choice."
     )
 
-    st.markdown("#### How this app predicts")
+    st.markdown("#### How This App Predicts")
     st.markdown(
         "Your review goes through the **same cleaning**, becomes an embedding, and is matched by "
         "**cosine similarity** to the learned topic vectors. The nearest theme - and whether it "

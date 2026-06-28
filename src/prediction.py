@@ -23,7 +23,7 @@ def run():
         "**praise** or a **complaint**."
     )
 
-    with st.spinner("Loading the language model (first time only)..."):
+    with st.spinner("Loading the language model..."):
         _warm()
 
     pick = st.selectbox("Try an example (optional)", ["-- type my own --", *EXAMPLES.keys()])
