@@ -1,42 +1,58 @@
+import base64
+import os
+
 import streamlit as st
 
+from utils.paths import LOGO
+
 st.set_page_config(
-    page_title="Tokopedia Review Insights",
+    page_title="Topic Pulse | Tokopedia Review Insight",
     page_icon="🛒",
     layout="wide",
 )
 
-st.sidebar.title("🛒 Tokopedia Review Insights")
-st.sidebar.caption("NLP topic modeling on Indonesian product reviews")
+st.sidebar.title("Topic Pulse")
+st.sidebar.caption("Tokopedia Review Insight - NLP topic modeling")
 page = st.sidebar.radio("Navigate", ["Home", "Methodology", "EDA", "Predict Theme", "Submit a Review"])
 st.sidebar.markdown("---")
 st.sidebar.caption("FTDS-040-HCK - Group 001")
 
 
 def home():
-    st.title("🛒 Tokopedia Review Insights")
+    # Centered logo (place "Topic Pulse.png" in the repo root)
+    if os.path.exists(LOGO):
+        data = base64.b64encode(open(LOGO, "rb").read()).decode()
+        st.markdown(
+            f"<div style='text-align:center; margin:0.5rem 0 1rem;'>"
+            f"<img src='data:image/png;base64,{data}' width='300'></div>",
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(
+        "<h1 style='text-align:center; margin-bottom:0;'>Topic Pulse</h1>"
+        "<p style='text-align:center; color:#2e7d32; font-size:1.15rem; margin-top:0.2rem;'>"
+        "Tokopedia Review Insight</p>",
+        unsafe_allow_html=True,
+    )
+
     st.markdown(
         """
 Understand **what customers actually praise and complain about** in Indonesian Tokopedia
-reviews, not just whether a review is good or bad, but the *topic* behind it.
+reviews - not just whether a review is good or bad, but the *topic* behind it.
 
-This app accompanies our topic-modeling project (BERTopic on the PRDECT-ID dataset). It includes
-three parts:
+This app accompanies our topic-modeling project (BERTopic on the PRDECT-ID dataset):
 
-- **📊 EDA** - explore the reviews: sentiment balance, themes, emotions, categories.
-- **🔮 Predict Theme** - paste any review and get its predicted theme (praise vs complaint).
-- **📝 Submit a Review** - add a new review to our database (data collection for the pipeline).
-
-**How It Works:** 
-
-Each review is turned into a numerical vector with a multilingual language model, then matched to the closest of the themes our model discovered - 8 themes customers
-praise and 9 they complain about.
+- **Methodology** - how the model works, end to end.
+- **EDA** - an interactive dashboard: themes, emotions, ratings, price, geography, priorities.
+- **Predict Theme** - paste any review and get its predicted theme (praise vs complaint).
+- **Submit a Review** - add a new review to our live database (it is themed on the way in).
         """
     )
+
     c1, c2 = st.columns(2)
-    c1.info("Praise Themes: product quality, packaging, seller service, fast delivery, value, ...")
-    c2.warning("Complaint Themes: item not as described, poor quality, slow delivery, defective, ...")
-    st.caption("Use the sidebar to navigate. Start with **Predict Theme** for a quick demo.")
+    c1.info("Praise themes: product quality, packaging, seller service, fast delivery, value, ...")
+    c2.warning("Complaint themes: item not as described, poor quality, slow delivery, defective, ...")
+    st.caption("Use the sidebar to navigate. Try **Predict Theme** for a quick demo, or **EDA** for the dashboard.")
 
 
 if page == "Home":

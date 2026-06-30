@@ -6,3 +6,4 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ARTIFACTS = os.path.join(ROOT, "artifacts")
 LEXICON = os.path.join(ROOT, "colloquial-indonesian-lexicon.csv")
+LOGO = os.path.join(ROOT, "Topic Pulse.png")  # drop the logo PNG in the repo root
