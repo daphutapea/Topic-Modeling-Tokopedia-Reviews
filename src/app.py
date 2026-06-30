@@ -1,4 +1,3 @@
-import base64
 import os
 
 import streamlit as st
@@ -21,12 +20,9 @@ st.sidebar.caption("FTDS-040-HCK - Group 001")
 def home():
     # Centered logo (place "Topic Pulse.png" in the repo root)
     if os.path.exists(LOGO):
-        data = base64.b64encode(open(LOGO, "rb").read()).decode()
-        st.markdown(
-            f"<div style='text-align:center; margin:0.5rem 0 1rem;'>"
-            f"<img src='data:image/png;base64,{data}' width='300'></div>",
-            unsafe_allow_html=True,
-        )
+        _, mid, _ = st.columns([1, 1, 1])
+        with mid:
+            st.image(LOGO, use_container_width=True)
 
     st.markdown(
         "<h1 style='text-align:center; margin-bottom:0;'>Topic Pulse</h1>"
