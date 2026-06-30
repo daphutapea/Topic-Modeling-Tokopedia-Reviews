@@ -22,7 +22,7 @@ def home():
     if os.path.exists(LOGO):
         _, mid, _ = st.columns([1, 1, 1])
         with mid:
-            st.image(LOGO, use_container_width=True)
+            st.image(LOGO, use_column_width=True)
 
     st.markdown(
         "<h1 style='text-align:center; margin-bottom:0;'>Topic Pulse</h1>"
