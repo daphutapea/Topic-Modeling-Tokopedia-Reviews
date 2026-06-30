@@ -31,54 +31,12 @@ def conclusion(text):
     st.info(f"**Takeaway:** {text}")
 
 
-def run():
-    reviews = load_data()
-    ALL_CATEGORIES = sorted(reviews["Category"].unique())
-    ALL_SENTIMENTS = sorted(reviews["Sentiment"].unique())
-    ALL_EMOTIONS = sorted(reviews["Emotion"].unique())
+# ---------------- Individual analysis sections ----------------
+# Each function renders ONE section. Only the section the user selects is
+# executed/rendered, so the page never mounts ~13 Plotly charts at once
+# (which is what made the EDA page churn / never settle on the Space).
 
-    # ---------------- Sidebar filters ----------------
-    st.sidebar.title("Filters")
-    st.sidebar.caption("Filters apply to every section below.")
-    sel_sentiment = st.sidebar.multiselect("Sentiment", ALL_SENTIMENTS, default=ALL_SENTIMENTS)
-    sel_category = st.sidebar.multiselect("Product category", ALL_CATEGORIES, default=[])
-    sel_emotion = st.sidebar.multiselect("Emotion", ALL_EMOTIONS, default=[])
-
-    df = reviews.copy()
-    if sel_sentiment:
-        df = df[df["Sentiment"].isin(sel_sentiment)]
-    if sel_category:
-        df = df[df["Category"].isin(sel_category)]
-    if sel_emotion:
-        df = df[df["Emotion"].isin(sel_emotion)]
-
-    if df.empty:
-        st.warning("No reviews match the current filters. Try widening your selection in the sidebar.")
-        st.stop()
-
-    df_pos = df[df["Sentiment"] == "Positive"]
-    df_neg = df[df["Sentiment"] == "Negative"]
-    summ_pos = theme_summary(df_pos[df_pos["theme"] != "Other"])
-    summ_neg = theme_summary(df_neg[df_neg["theme"] != "Other"])
-
-    # ---------------- Header ----------------
-    st.title("Tokopedia Review Insights")
-    st.caption("What do customers actually praise and complain about, and what should the business do about it?")
-
-    # ---------------- Section 1: KPI row ----------------
-    total = len(df)
-    pct_pos = 100 * len(df_pos) / total if total else 0
-    pct_neg = 100 * len(df_neg) / total if total else 0
-    top_complaint = summ_neg.iloc[0]["theme"] if not summ_neg.empty else "-"
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Total reviews", f"{total:,}")
-    c2.metric("Positive", f"{len(df_pos):,}", f"{pct_pos:.0f}% of total")
-    c3.metric("Negative", f"{len(df_neg):,}", f"{pct_neg:.0f}% of total", delta_color="inverse")
-    c4.metric("Avg. customer rating", f"{df['Customer Rating'].mean():.2f} / 5")
-    c5.metric("Top complaint", top_complaint if len(top_complaint) < 22 else top_complaint[:20] + "...")
-    st.divider()
-
-    # ---------------- Section 2: Theme breakdown ----------------
+def section_themes(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("What Customers Praise vs. Complain About")
     st.caption("Each bar is a recurring topic found in the reviews, and how often it shows up.")
     tcol1, tcol2 = st.columns(2)
@@ -108,9 +66,9 @@ def run():
             st.plotly_chart(fig, use_container_width=True)
             conclusion(f"**{summ_neg.iloc[0]['theme']}** is the top complaint, making up "
                        f"{summ_neg.iloc[0]['pct']}% of negative reviews. This is the first thing to fix.")
-    st.divider()
 
-    # ---------------- Section 3: Star rating distribution ----------------
+
+def section_ratings(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("How Are Customers Actually Rating Their Experience?")
     st.caption("A closer look using the actual 1-5 star score, instead of just good/bad.")
     rcol1, rcol2 = st.columns([1, 1.3])
@@ -141,9 +99,9 @@ def run():
         worst_cat = cat_rating["mean"].idxmin()
         conclusion(f"**{best_cat}** has the happiest customers ({cat_rating.loc[best_cat, 'mean']:.2f}/5), "
                    f"while **{worst_cat}** has the lowest average rating ({cat_rating.loc[worst_cat, 'mean']:.2f}/5).")
-    st.divider()
 
-    # ---------------- Section 4: Emotion signature per theme ----------------
+
+def section_emotions(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("How Do These Themes Make Customers Feel?")
     st.caption("Each row adds up to 100%, showing which emotion dominates that topic.")
     ecol1, ecol2 = st.columns(2)
@@ -177,9 +135,9 @@ def run():
             st.plotly_chart(fig, use_container_width=True)
             conclusion(f"**{ct_pct.mean().idxmax()}** dominates negative reviews; knowing the emotion helps "
                        f"decide how customer service should respond (calm anger vs. reassure fear).")
-    st.divider()
 
-    # ---------------- Section 5: Price vs satisfaction ----------------
+
+def section_price(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("Does Price Predict Satisfaction?")
     st.caption("Products are split into 4 equal-sized price groups, from cheapest to most expensive.")
     pcol1, pcol2 = st.columns(2)
@@ -223,9 +181,9 @@ def run():
         else:
             conclusion(f"Price doesn't clearly predict complaints: **Premium** items actually have a higher "
                        f"negative rate ({priciest_rate:.0f}%) than **Budget** items ({cheapest_rate:.0f}%).")
-    st.divider()
 
-    # ---------------- Section 6: Geography ----------------
+
+def section_geography(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("Where Are Customers Reviewing From?")
     st.caption("Top 15 cities by number of reviews, and how each one feels about their purchase.")
     gcol1, gcol2 = st.columns(2)
@@ -252,9 +210,9 @@ def run():
         st.plotly_chart(fig, use_container_width=True)
         conclusion(f"**{loc_neg_rate.idxmax()}** has the highest share of negative reviews "
                    f"({loc_neg_rate.max():.0f}%), possibly pointing to local delivery or logistics issues.")
-    st.divider()
 
-    # ---------------- Section 7: Category performance ----------------
+
+def section_category(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("Which Categories Sell a Lot but Satisfy Little?")
     st.caption("Each bubble is a category. Bigger bubble = more reviews.")
     cat_perf = df.groupby("Category").agg(
@@ -272,9 +230,9 @@ def run():
     risk_cat = cat_perf.sort_values(["avg_sold", "avg_rating"], ascending=[False, True]).iloc[0]
     conclusion(f"**{risk_cat['Category']}** sells the most but isn't the highest rated "
                f"({risk_cat['avg_rating']:.2f}/5 average) - worth a closer look since it affects the most customers.")
-    st.divider()
 
-    # ---------------- Section 8: Priority matrix ----------------
+
+def section_priority(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("Which Complaints Should The Business Fix First?")
     st.caption("X-axis = how often it happens. Y-axis = how angry/scared it makes customers. Top-right = fix first.")
     d = df_neg[df_neg["theme"] != "Other"]
@@ -299,9 +257,9 @@ def run():
         top_priority = (prio["volume"].rank(pct=True) + prio["urgency"].rank(pct=True)).idxmax()
         conclusion(f"**{top_priority}** scores highest on both volume and urgency - the single biggest "
                    f"opportunity to reduce complaints.")
-    st.divider()
 
-    # ---------------- Section 9: Top / bottom products ----------------
+
+def section_products(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("Best and Worst Rated Products")
     st.caption("Only products with 5+ reviews are shown, so one angry buyer can't skew the list.")
     prod_stats = df.groupby(["Product Name", "Category"]).agg(
@@ -324,9 +282,9 @@ def run():
     if not bottom_prod.empty:
         conclusion(f"The lowest-rated qualifying product is **{bottom_prod.iloc[0]['Product Name']}** "
                    f"at {bottom_prod.iloc[0]['avg_rating']:.2f}/5 - a candidate for delisting or seller follow-up.")
-    st.divider()
 
-    # ---------------- Section 10: Review explorer ----------------
+
+def section_explorer(df, df_pos, df_neg, summ_pos, summ_neg):
     st.header("Review Explorer")
     st.caption("Pick a theme or search a keyword to read the actual reviews behind the numbers.")
     sel_theme = st.multiselect("Filter by theme", sorted(df["theme"].unique()), default=[])
@@ -342,6 +300,76 @@ def run():
         use_container_width=True, height=400,
     )
     st.caption(f"Showing {len(explorer_df):,} of {len(df):,} filtered reviews.")
+
+
+# Ordered registry of sections: label -> render function.
+SECTIONS = {
+    "Praise vs Complaints": section_themes,
+    "Star Ratings": section_ratings,
+    "Emotions by Theme": section_emotions,
+    "Price vs Satisfaction": section_price,
+    "Geography": section_geography,
+    "Category Performance": section_category,
+    "Priority Matrix": section_priority,
+    "Best & Worst Products": section_products,
+    "Review Explorer": section_explorer,
+}
+
+
+def run():
+    reviews = load_data()
+    ALL_CATEGORIES = sorted(reviews["Category"].unique())
+    ALL_SENTIMENTS = sorted(reviews["Sentiment"].unique())
+    ALL_EMOTIONS = sorted(reviews["Emotion"].unique())
+
+    # ---------------- Sidebar filters ----------------
+    st.sidebar.title("Filters")
+    st.sidebar.caption("Filters apply to every section below.")
+    sel_sentiment = st.sidebar.multiselect("Sentiment", ALL_SENTIMENTS, default=ALL_SENTIMENTS)
+    sel_category = st.sidebar.multiselect("Product category", ALL_CATEGORIES, default=[])
+    sel_emotion = st.sidebar.multiselect("Emotion", ALL_EMOTIONS, default=[])
+
+    df = reviews.copy()
+    if sel_sentiment:
+        df = df[df["Sentiment"].isin(sel_sentiment)]
+    if sel_category:
+        df = df[df["Category"].isin(sel_category)]
+    if sel_emotion:
+        df = df[df["Emotion"].isin(sel_emotion)]
+
+    if df.empty:
+        st.warning("No reviews match the current filters. Try widening your selection in the sidebar.")
+        st.stop()
+
+    df_pos = df[df["Sentiment"] == "Positive"]
+    df_neg = df[df["Sentiment"] == "Negative"]
+    summ_pos = theme_summary(df_pos[df_pos["theme"] != "Other"])
+    summ_neg = theme_summary(df_neg[df_neg["theme"] != "Other"])
+
+    # ---------------- Header ----------------
+    st.title("Tokopedia Review Insights")
+    st.caption("What do customers actually praise and complain about, and what should the business do about it?")
+
+    # ---------------- KPI row (always shown, lightweight) ----------------
+    total = len(df)
+    pct_pos = 100 * len(df_pos) / total if total else 0
+    pct_neg = 100 * len(df_neg) / total if total else 0
+    top_complaint = summ_neg.iloc[0]["theme"] if not summ_neg.empty else "-"
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Total reviews", f"{total:,}")
+    c2.metric("Positive", f"{len(df_pos):,}", f"{pct_pos:.0f}% of total")
+    c3.metric("Negative", f"{len(df_neg):,}", f"{pct_neg:.0f}% of total", delta_color="inverse")
+    c4.metric("Avg. customer rating", f"{df['Customer Rating'].mean():.2f} / 5")
+    c5.metric("Top complaint", top_complaint if len(top_complaint) < 22 else top_complaint[:20] + "...")
+    st.divider()
+
+    # ---------------- Section selector ----------------
+    # Only the chosen section's charts are built/rendered. This keeps the page
+    # light enough to settle reliably on the Space (instead of churning while it
+    # tries to mount every chart at once).
+    choice = st.radio("Choose an analysis", list(SECTIONS.keys()), horizontal=True)
+    st.divider()
+    SECTIONS[choice](df, df_pos, df_neg, summ_pos, summ_neg)
 
     st.divider()
     st.caption("Topic Pulse | Tokopedia Review Insight  -  FTDS-040-HCK Group 001")
