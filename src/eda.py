@@ -79,7 +79,7 @@ def run():
     st.divider()
 
     # ---------------- Section 2: Theme breakdown ----------------
-    st.header("What customers praise vs. complain about")
+    st.header("What Customers Praise vs. Complain About")
     st.caption("Each bar is a recurring topic found in the reviews, and how often it shows up.")
     tcol1, tcol2 = st.columns(2)
     with tcol1:
@@ -96,7 +96,7 @@ def run():
             conclusion(f"**{summ_pos.iloc[0]['theme']}** is what customers love the most, "
                        f"making up {summ_pos.iloc[0]['pct']}% of positive reviews.")
     with tcol2:
-        st.subheader("Negative themes")
+        st.subheader("Negative Themes")
         if summ_neg.empty:
             st.info("No negative reviews in the current filter selection.")
         else:
@@ -111,11 +111,11 @@ def run():
     st.divider()
 
     # ---------------- Section 3: Star rating distribution ----------------
-    st.header("How are customers actually rating their experience?")
+    st.header("How Are Customers Actually Rating Their Experience?")
     st.caption("A closer look using the actual 1-5 star score, instead of just good/bad.")
     rcol1, rcol2 = st.columns([1, 1.3])
     with rcol1:
-        st.subheader("Star rating distribution")
+        st.subheader("Star Rating Distribution")
         rating_counts = df["Customer Rating"].value_counts().sort_index()
         fig = px.bar(x=rating_counts.index, y=rating_counts.values, color=rating_counts.index,
                      color_continuous_scale=["#c62828", "#ef6c00", "#fbc02d", "#7cb342", "#2e7d32"])
@@ -128,7 +128,7 @@ def run():
         conclusion(f"Ratings are split: **{most_common_rating}-star** is the most common score, but "
                    f"**{one_star_pct:.0f}%** of all reviews are 1-star, showing a clear group of unhappy customers.")
     with rcol2:
-        st.subheader("Star rating by category")
+        st.subheader("Star Rating by Category")
         cat_rating = df.groupby("Category")["Customer Rating"].agg(["mean", "count"])
         cat_rating = cat_rating[cat_rating["count"] >= 10].sort_values("mean")
         fig = px.bar(cat_rating.tail(15), x="mean", orientation="h", color="mean",
@@ -144,11 +144,11 @@ def run():
     st.divider()
 
     # ---------------- Section 4: Emotion signature per theme ----------------
-    st.header("How do these themes make customers feel?")
+    st.header("How Do These Themes Make Customers Feel?")
     st.caption("Each row adds up to 100%, showing which emotion dominates that topic.")
     ecol1, ecol2 = st.columns(2)
     with ecol1:
-        st.subheader("Positive themes by emotion")
+        st.subheader("Positive Themes by Emotion")
         d = df_pos[df_pos["theme"] != "Other"]
         if d.empty:
             st.info("No data for the current filters.")
@@ -163,7 +163,7 @@ def run():
             conclusion(f"**{ct_pct.mean().idxmax()}** is the dominant emotion across most positive themes - "
                        f"customers aren't just satisfied, they're emotionally engaged.")
     with ecol2:
-        st.subheader("Negative themes by emotion")
+        st.subheader("Negative Themes by Emotion")
         d = df_neg[df_neg["theme"] != "Other"]
         if d.empty:
             st.info("No data for the current filters.")
@@ -180,7 +180,7 @@ def run():
     st.divider()
 
     # ---------------- Section 5: Price vs satisfaction ----------------
-    st.header("Does price predict satisfaction?")
+    st.header("Does Price Predict Satisfaction?")
     st.caption("Products are split into 4 equal-sized price groups, from cheapest to most expensive.")
     pcol1, pcol2 = st.columns(2)
     df_price = df.copy()
@@ -191,7 +191,7 @@ def run():
     except ValueError:
         df_price["price_bracket"] = pd.cut(df_price["Price"], bins=4)
     with pcol1:
-        st.subheader("Rating distribution by price bracket")
+        st.subheader("Rating Distribution by Price Bracket")
         fig = px.box(df_price, x="price_bracket", y="Customer Rating", color="price_bracket",
                      category_orders={"price_bracket": ["Budget", "Mid-low", "Mid-high", "Premium"]})
         fig.update_layout(height=400, margin=dict(l=10, r=10, t=10, b=10),
@@ -207,7 +207,7 @@ def run():
             conclusion(f"Median ratings don't rise consistently with price: **Budget** sits at "
                        f"{cheapest_median:.0f}/5 and **Premium** at {priciest_median:.0f}/5.")
     with pcol2:
-        st.subheader("Negative review rate by price bracket")
+        st.subheader("Negative Review Rate by Price Bracket")
         neg_rate = (df_price.assign(is_neg=df_price["Sentiment"].eq("Negative"))
                     .groupby("price_bracket", observed=True)["is_neg"].mean().mul(100))
         fig = px.bar(neg_rate, color_discrete_sequence=[NEG_COLOR],
@@ -226,12 +226,12 @@ def run():
     st.divider()
 
     # ---------------- Section 6: Geography ----------------
-    st.header("Where are customers reviewing from?")
+    st.header("Where Are Customers Reviewing From?")
     st.caption("Top 15 cities by number of reviews, and how each one feels about their purchase.")
     gcol1, gcol2 = st.columns(2)
     top_locations = df["Location"].value_counts().head(15)
     with gcol1:
-        st.subheader("Review volume by location")
+        st.subheader("Review Volume by Location")
         fig = px.bar(top_locations.sort_values(), orientation="h", color_discrete_sequence=[ACCENT])
         fig.update_layout(height=450, margin=dict(l=10, r=10, t=10, b=10),
                           xaxis_title="Reviews", yaxis_title="", showlegend=False)
@@ -239,7 +239,7 @@ def run():
         conclusion(f"**{top_locations.idxmax()}** sends in the most reviews ({top_locations.max():,}), "
                    f"making it the biggest customer base worth prioritizing.")
     with gcol2:
-        st.subheader("Negative review rate by location")
+        st.subheader("Negative Review Rate by Location")
         loc_counts = df.groupby("Location").size()
         loc_neg_rate = (df.assign(is_neg=df["Sentiment"].eq("Negative"))
                         .groupby("Location")["is_neg"].mean().mul(100))
@@ -255,7 +255,7 @@ def run():
     st.divider()
 
     # ---------------- Section 7: Category performance ----------------
-    st.header("Which categories sell a lot but satisfy little?")
+    st.header("Which Categories Sell a Lot but Satisfy Little?")
     st.caption("Each bubble is a category. Bigger bubble = more reviews.")
     cat_perf = df.groupby("Category").agg(
         avg_sold=("Number Sold", "mean"),
@@ -275,7 +275,7 @@ def run():
     st.divider()
 
     # ---------------- Section 8: Priority matrix ----------------
-    st.header("Which complaints should the business fix first?")
+    st.header("Which Complaints Should The Business Fix First?")
     st.caption("X-axis = how often it happens. Y-axis = how angry/scared it makes customers. Top-right = fix first.")
     d = df_neg[df_neg["theme"] != "Other"]
     if d.empty:
@@ -302,7 +302,7 @@ def run():
     st.divider()
 
     # ---------------- Section 9: Top / bottom products ----------------
-    st.header("Best and worst rated products")
+    st.header("Best and Worst Rated Products")
     st.caption("Only products with 5+ reviews are shown, so one angry buyer can't skew the list.")
     prod_stats = df.groupby(["Product Name", "Category"]).agg(
         avg_rating=("Customer Rating", "mean"),
@@ -312,12 +312,12 @@ def run():
     prod_stats = prod_stats[prod_stats["reviews"] >= 5]
     bcol1, bcol2 = st.columns(2)
     with bcol1:
-        st.subheader("Top rated")
+        st.subheader("Top Rated")
         top_prod = prod_stats.sort_values(["avg_rating", "reviews"], ascending=[False, False]).head(10)
         st.dataframe(top_prod.assign(avg_rating=top_prod["avg_rating"].round(2)).reset_index(drop=True),
                      use_container_width=True, height=380)
     with bcol2:
-        st.subheader("Lowest rated")
+        st.subheader("Lowest Rated")
         bottom_prod = prod_stats.sort_values(["avg_rating", "reviews"], ascending=[True, False]).head(10)
         st.dataframe(bottom_prod.assign(avg_rating=bottom_prod["avg_rating"].round(2)).reset_index(drop=True),
                      use_container_width=True, height=380)
@@ -327,7 +327,7 @@ def run():
     st.divider()
 
     # ---------------- Section 10: Review explorer ----------------
-    st.header("Review explorer")
+    st.header("Review Explorer")
     st.caption("Pick a theme or search a keyword to read the actual reviews behind the numbers.")
     sel_theme = st.multiselect("Filter by theme", sorted(df["theme"].unique()), default=[])
     explorer_df = df.copy()
