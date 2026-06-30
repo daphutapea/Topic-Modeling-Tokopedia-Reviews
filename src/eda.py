@@ -26,7 +26,7 @@ def run():
     c3.metric("Negative", f"{(df['Sentiment'] == 'Negative').mean() * 100:.0f}%")
     c4.metric("Categories", df["Category"].nunique())
 
-    st.subheader("Sentiment distribution")
+    st.subheader("Sentiment Distribution")
     sent = df["Sentiment"].value_counts().reset_index()
     sent.columns = ["Sentiment", "count"]
     st.altair_chart(
@@ -41,7 +41,7 @@ def run():
         use_container_width=True,
     )
 
-    st.subheader("Top themes")
+    st.subheader("Top Themes")
     side = st.radio("Show themes for:", ["Negative", "Positive"], horizontal=True)
     sub = df[(df["Sentiment"] == side) & (df["theme"] != "Other")]
     themes = sub["theme"].value_counts().reset_index()
@@ -55,7 +55,7 @@ def run():
         use_container_width=True,
     )
 
-    st.subheader("Emotion within each sentiment")
+    st.subheader("Emotion Within Each Sentiment")
     emo = df.groupby(["Sentiment", "Emotion"]).size().reset_index(name="count")
     st.altair_chart(
         alt.Chart(emo).mark_bar().encode(
@@ -67,6 +67,6 @@ def run():
         use_container_width=True,
     )
 
-    with st.expander("Browse the data"):
+    with st.expander("Browse The Data"):
         cols = ["Category", "Sentiment", "Emotion", "theme", "Customer Rating", "Customer Review"]
         st.dataframe(df[cols].head(300), use_container_width=True)
